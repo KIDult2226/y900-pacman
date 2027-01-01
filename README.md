@@ -34,6 +34,15 @@ Server = https://github.com/KIDult2226/y900-pacman/releases/latest/download
 
 本仓库的 GitHub Release 只发布 `y900-device.db`、`.files`、签名及 ARM64/any 包。设备库不得放入公共通用仓库；普通设备也不能把本仓库配置为备用源。
 
+## 签名公钥
+
+- 主密钥指纹：`FA4AD3B58D3840EC887B830A17631ED838728863`
+- UID：`KIDult226 <kidult226@gmail.com>`（Ed25519，至 2036-12-29 UTC）
+- 公钥文件：[`keys/y900-pacman.asc`](keys/y900-pacman.asc)
+- 独立核对说明：[主仓库签名方案](https://github.com/KIDult2226/Y900-13-TB522FU-Linux-Mainline/blob/main/docs/pacman/SIGNING.md)
+
+GitHub Actions 仅配置签名子密钥（Secret `Y900_PACMAN_SIGNING_KEY` / `Y900_PACMAN_SIGNING_PASSPHRASE`）；主私钥、恢复备份、撤销证书和口令保存在维护者 NAS 离线目录。`.github/workflows/sign-release.yml` 可对已有候选 Release 资产签名并上传 `.sig` 与 `signature-manifest.json`。
+
 ## 迁移与约束
 
 - 迁移工具将先核对本机安装包，再切换源；不会重新刷机、清除数据或自动降级。
