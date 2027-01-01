@@ -49,6 +49,7 @@ jobs:
           GH_TOKEN: ${{ github.token }}
           SIGNING_KEY: ${{ secrets.Y900_PACMAN_SIGNING_KEY }}
           SIGNING_PASSPHRASE: ${{ secrets.Y900_PACMAN_SIGNING_PASSPHRASE }}
+          TAG: ${{ inputs.tag }}
         run: |
           set -euo pipefail
           export GNUPGHOME="$RUNNER_TEMP/gnupg"
