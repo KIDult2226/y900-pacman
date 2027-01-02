@@ -2,7 +2,9 @@
 
 Lenovo Y900 13"（TB522FU / SM8750）**专用** Arch Linux ARM64 软件源。
 
-> **初始化状态：** 本仓库已完成命名、目录和包清单骨架整理；尚未发布正式包数据库或 `.pkg.tar.*`。迁移工具上线前，请继续使用现有软件源，不要在现有系统启用本仓库。正式上线时将在主仓库发布迁移指南和公钥核对方式。
+> **正式设备软件源已启动：** 首个正式快照 [`y900-device-2027.01.02`](https://github.com/KIDult2226/y900-pacman/releases/tag/y900-device-2027.01.02) 已发布为 `latest`，包含 18 个 Y900 设备包，发布 `y900-device.db`、`y900-device.files` 及全部包签名；`SHA256SUMS` 与 `snapshot-manifest.json` 同样附有 `.sig`。迁移工具尚未随正式批次发布；手动启用前请核对下方公钥指纹，不要关闭签名校验。
+>
+> 后续快照由 `.github/workflows/publish-snapshot.yml` 依据固定 `snapshot-sources.json` 构建并签名：`gh workflow run publish-snapshot.yml -R KIDult2226/y900-pacman -f release_tag=<tag>`。
 
 ## 范围
 
