@@ -3,7 +3,7 @@
   "sources": [
     {
       "repository": "KIDult2226/Y900-13-TB522FU-Linux-Mainline",
-      "tag": "y900-device-support-20270101",
+      "tag": "y900-device-support-latest",
       "packages": [
         "braun",
         "denial-app-camera",
