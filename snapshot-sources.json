@@ -1,0 +1,30 @@
+{
+  "schema_version": 1,
+  "sources": [
+    {
+      "repository": "KIDult2226/Y900-13-TB522FU-Linux-Mainline",
+      "tag": "y900-device-support-20270101",
+      "packages": [
+        "braun",
+        "denial-app-camera",
+        "dux-camera",
+        "dux-lenovo-extras",
+        "gaze-y900",
+        "gaze-y900-camera-gui",
+        "power-profiles-daemon",
+        "scx-scheds-y900",
+        "tb522fu-camera-isp",
+        "tb522fu-desktop-policy",
+        "v4l2loopback-y900",
+        "wowtype-npu",
+        "y900-audio-firmware",
+        "y900-dolby-dap",
+        "y900-fd-3a",
+        "y900-ipe-3a",
+        "y900-plymouth-theme",
+        "y900-porting-services"
+      ],
+      "arches": ["aarch64", "any"]
+    }
+  ]
+}

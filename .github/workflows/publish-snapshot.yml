@@ -1,0 +1,184 @@
+name: publish-snapshot
+
+# Build a pinned pacman snapshot from existing public producer Releases, sign
+# all payloads/indexes with the repository's existing signing subkey and
+# publish a stable GitHub Release. No new keys or trust roots are created.
+on:
+  workflow_dispatch:
+    inputs:
+      release_tag:
+        description: "Stable Release tag to publish (e.g. dux-snapshot-2027.01.02)"
+        required: true
+        type: string
+      sources_file:
+        description: "Pinned source manifest path in this repository"
+        required: false
+        default: "snapshot-sources.json"
+        type: string
+
+permissions:
+  contents: write
+
+concurrency:
+  group: ${{ github.repository }}-publish-snapshot-${{ inputs.release_tag }}
+  cancel-in-progress: false
+
+jobs:
+  publish:
+    runs-on: ubuntu-latest
+    timeout-minutes: 60
+    env:
+      EXPECTED_PRIMARY: "FA4AD3B58D3840EC887B830A17631ED838728863"
+      EXPECTED_SUBKEY: "90BECBA4E924D053C21C0F274C88154EE170427E"
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+          fetch-depth: 1
+
+      - name: Validate release tag
+        shell: bash
+        env:
+          GH_TOKEN: ${{ github.token }}
+          TAG: ${{ inputs.release_tag }}
+        run: |
+          set -euo pipefail
+          [[ "$TAG" =~ ^[A-Za-z0-9][A-Za-z0-9._-]{0,127}$ ]] || {
+            echo "invalid release_tag: $TAG" >&2
+            exit 1
+          }
+          if gh release view "$TAG" --repo "$GITHUB_REPOSITORY" >/dev/null 2>&1; then
+            echo "release tag already exists; refusing to replace or mutate its assets: $TAG" >&2
+            exit 1
+          fi
+
+      - name: Install snapshot tooling
+        shell: bash
+        run: |
+          set -euo pipefail
+          sudo apt-get update
+          sudo apt-get install -y --no-install-recommends libarchive-tools zstd
+          docker pull archlinux:base
+
+      - name: Build unsigned pacman snapshot
+        shell: bash
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          set -euo pipefail
+          rm -rf dist release-notes.md
+          python3 scripts/publish-snapshot.py \
+            --sources "${{ inputs.sources_file }}" \
+            --kind y900 \
+            --output dist \
+            --repository "$GITHUB_REPOSITORY" \
+            --notes release-notes.md
+          (cd dist && sha256sum -c SHA256SUMS)
+
+      - name: Sign snapshot with existing pacman subkey
+        shell: bash
+        env:
+          SIGNING_KEY: ${{ secrets.Y900_PACMAN_SIGNING_KEY }}
+          SIGNING_PASSPHRASE: ${{ secrets.Y900_PACMAN_SIGNING_PASSPHRASE }}
+        run: |
+          set -euo pipefail
+          test -n "$SIGNING_KEY"
+          test -n "$SIGNING_PASSPHRASE"
+          export GNUPGHOME="$RUNNER_TEMP/gnupg"
+          mkdir -m 700 "$GNUPGHOME"
+          cleanup() {
+            gpgconf --kill gpg-agent >/dev/null 2>&1 || true
+            rm -rf "$GNUPGHOME" "$RUNNER_TEMP/signing-key.asc" "$RUNNER_TEMP/passphrase"
+          }
+          trap cleanup EXIT
+          printf '%s' "$SIGNING_KEY" > "$RUNNER_TEMP/signing-key.asc"
+          printf '%s' "$SIGNING_PASSPHRASE" > "$RUNNER_TEMP/passphrase"
+          chmod 600 "$RUNNER_TEMP/signing-key.asc" "$RUNNER_TEMP/passphrase"
+          gpg --batch --import "$RUNNER_TEMP/signing-key.asc" >/dev/null 2>&1
+          gpg --batch --with-colons --list-secret-keys | awk -F: '$1=="fpr"{print $10}' | grep -Fx "$EXPECTED_PRIMARY" >/dev/null
+          gpg --batch --with-colons --list-secret-keys "$EXPECTED_PRIMARY" | awk -F: '$1=="fpr"{print $10}' | grep -Fx "$EXPECTED_SUBKEY" >/dev/null
+          # The exported CI key must carry a primary-key stub, never the primary secret.
+          gpg --batch --with-colons --list-secret-keys "$EXPECTED_PRIMARY" | awk -F: '$1=="sec"{print $15}' | grep -qx '#'
+          cd dist
+          mapfile -t files < <(find . -maxdepth 1 -type f -printf '%f\n' | grep -Ev '(\.sig$|^signature-manifest\.json$)' | sort)
+          [[ ${#files[@]} -gt 0 ]] || { echo "no signable files found" >&2; exit 1; }
+          for f in "${files[@]}"; do
+            gpg --batch --yes --pinentry-mode loopback --passphrase-file "$RUNNER_TEMP/passphrase" \
+              --local-user "${EXPECTED_SUBKEY}!" --detach-sign --output "$f.sig" "$f"
+            gpg --batch --verify "$f.sig" "$f" >/dev/null
+          done
+          python3 - "$EXPECTED_PRIMARY" "$EXPECTED_SUBKEY" <<'PY'
+          import json, sys
+          from pathlib import Path
+          primary, subkey = sys.argv[1:3]
+          files = sorted(p.name for p in Path('.').glob('*.sig'))
+          out = {
+              'schema': 1,
+              'status': 'signed',
+              'primary_fingerprint': primary,
+              'signing_subkey_fingerprint': subkey,
+              'signed_files': [f[:-4] for f in files],
+              'signature_files': files,
+              'note': 'Detached GPG signatures generated by publish-snapshot workflow.',
+          }
+          Path('signature-manifest.json').write_text(json.dumps(out, ensure_ascii=False, indent=2) + '\n', encoding='utf-8')
+          PY
+          gpg --batch --verify SHA256SUMS.sig SHA256SUMS >/dev/null
+          ls -1 *.sig signature-manifest.json
+
+      - name: Upload draft and publish signed release
+        shell: bash
+        env:
+          GH_TOKEN: ${{ github.token }}
+          TAG: ${{ inputs.release_tag }}
+        run: |
+          set -euo pipefail
+          if gh release view "$TAG" --repo "$GITHUB_REPOSITORY" >/dev/null 2>&1; then
+            echo "release tag appeared before upload; refusing to mutate it: $TAG" >&2
+            exit 1
+          fi
+          gh release create "$TAG" --repo "$GITHUB_REPOSITORY" \
+            --target "$GITHUB_SHA" --title "$TAG" --notes-file release-notes.md --draft
+          mapfile -t assets < <(find dist -maxdepth 1 -type f -printf '%f\n' | sort)
+          [[ ${#assets[@]} -gt 0 ]] || { echo "no release assets staged" >&2; exit 1; }
+          for f in "${assets[@]}"; do
+            gh release upload "$TAG" "dist/$f" --repo "$GITHUB_REPOSITORY"
+          done
+          python3 - <<'PY'
+          import hashlib, json, os, subprocess
+          from pathlib import Path
+          repo = os.environ['GITHUB_REPOSITORY']
+          tag = os.environ['TAG']
+          releases = json.loads(subprocess.check_output(
+              ['gh', 'api', f'repos/{repo}/releases?per_page=100'], text=True))
+          matching = [item for item in releases if item.get('tag_name') == tag]
+          if len(matching) != 1:
+              raise SystemExit('draft release was not found uniquely')
+          release = matching[0]
+          if not release.get('draft'):
+              raise SystemExit('release must still be a draft before final verification')
+          remote = {asset['name']: asset for asset in release['assets']}
+          local = {}
+          for path in sorted(Path('dist').iterdir()):
+              if not path.is_file() or path.is_symlink():
+                  continue
+              digest = hashlib.sha256()
+              with path.open('rb') as stream:
+                  for chunk in iter(lambda: stream.read(1024 * 1024), b''):
+                      digest.update(chunk)
+              local[path.name] = {'sha256': 'sha256:' + digest.hexdigest(), 'size': path.stat().st_size}
+          if set(remote) != set(local):
+              raise SystemExit(
+                  'draft asset set differs: missing=' + str(sorted(set(local) - set(remote))) +
+                  ' extra=' + str(sorted(set(remote) - set(local))))
+          for name, expected in local.items():
+              asset = remote[name]
+              if asset.get('size') != expected['size'] or (asset.get('digest') or '').lower() != expected['sha256']:
+                  raise SystemExit(f'draft asset verification failed: {name}')
+          print(f'verified {len(local)} draft assets with exact sizes and digests')
+          PY
+          gh release edit "$TAG" --repo "$GITHUB_REPOSITORY" --draft=false --latest
+          gh release view "$TAG" --repo "$GITHUB_REPOSITORY" \
+            --json tagName,isDraft,isPrerelease,assets \
+            --jq '{tag:.tagName,draft:.isDraft,prerelease:.isPrerelease,assets:(.assets|length)}'
