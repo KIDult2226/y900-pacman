@@ -28,7 +28,7 @@
 
 当前签名快照（截至 2027-01-02）：
 
-- `KIDult2226/dux-kidult226-pacman` → `latest`（首个正式包快照为 `dux-snapshot-2027.01.02`；含迁移工具和双语文档的最新快照为 `dux-snapshot-2027.01.05`）。aarch64 与 x86_64 各有 8 个包：`dux-files-touch`、`dux-gallery`、`dux-plugin-virtualkeyboard`、`dux-plugin-zones`、`dux-qt-runtime-git`、`dux-shell-touch`、`niri-dux-touch`、`quickshell-git`。
+- `KIDult2226/dux-kidult226-pacman` → `latest`（首个正式包快照为 `dux-snapshot-2027.01.02`；含迁移工具和双语文档的最新快照为 `dux-snapshot-2027.01.06`）。aarch64 与 x86_64 各有 8 个包：`dux-files-touch`、`dux-gallery`、`dux-plugin-virtualkeyboard`、`dux-plugin-zones`、`dux-qt-runtime-git`、`dux-shell-touch`、`niri-dux-touch`、`quickshell-git`。
 - `KIDult2226/y900-pacman` → `latest`（`y900-device-2027.01.02`）。18 个设备包：`braun`、`denial-app-camera`、`dux-camera`、`dux-lenovo-extras`（any）、`gaze-y900`、`gaze-y900-camera-gui`、`power-profiles-daemon`、`scx-scheds-y900`、`tb522fu-camera-isp`、`tb522fu-desktop-policy`、`v4l2loopback-y900`、`wowtype-npu`、`y900-audio-firmware`、`y900-dolby-dap`、`y900-fd-3a`、`y900-ipe-3a`、`y900-plymouth-theme`、`y900-porting-services`。
 - 具体版本以 Release 的 `snapshot-manifest.json` 和 pacman 索引为准；可在下载目录用 `pacman -Sl` 查询，不要凭旧文档写死版本。
 
@@ -211,7 +211,7 @@ Target configuration:
 
 Signed snapshots available as of 2027-01-02:
 
-- `KIDult2226/dux-kidult226-pacman` → `latest` (first package snapshot: `dux-snapshot-2027.01.02`; the latest snapshot carrying the migration tool and bilingual guide is `dux-snapshot-2027.01.05`). Eight packages per native architecture for aarch64 and x86_64: `dux-files-touch`, `dux-gallery`, `dux-plugin-virtualkeyboard`, `dux-plugin-zones`, `dux-qt-runtime-git`, `dux-shell-touch`, `niri-dux-touch`, `quickshell-git`.
+- `KIDult2226/dux-kidult226-pacman` → `latest` (first package snapshot: `dux-snapshot-2027.01.02`; the latest snapshot carrying the migration tool and bilingual guide is `dux-snapshot-2027.01.06`). Eight packages per native architecture for aarch64 and x86_64: `dux-files-touch`, `dux-gallery`, `dux-plugin-virtualkeyboard`, `dux-plugin-zones`, `dux-qt-runtime-git`, `dux-shell-touch`, `niri-dux-touch`, `quickshell-git`.
 - `KIDult2226/y900-pacman` → `latest` (`y900-device-2027.01.02`). Eighteen device packages: `braun`, `denial-app-camera`, `dux-camera`, `dux-lenovo-extras` (any), `gaze-y900`, `gaze-y900-camera-gui`, `power-profiles-daemon`, `scx-scheds-y900`, `tb522fu-camera-isp`, `tb522fu-desktop-policy`, `v4l2loopback-y900`, `wowtype-npu`, `y900-audio-firmware`, `y900-dolby-dap`, `y900-fd-3a`, `y900-ipe-3a`, `y900-plymouth-theme`, `y900-porting-services`.
 - Exact versions come from the Release `snapshot-manifest.json` and the pacman indexes; query them with `pacman -Sl` rather than hardcoding versions from old notes.
 
