@@ -2,7 +2,9 @@
 
 Lenovo Y900 13"（TB522FU / SM8750）**专用** Arch Linux ARM64 软件源。
 
-> **正式设备软件源已启动：** 首个正式快照 [`y900-device-2027.01.02`](https://github.com/KIDult2226/y900-pacman/releases/tag/y900-device-2027.01.02) 已发布为 `latest`，包含 18 个 Y900 设备包，发布 `y900-device.db`、`y900-device.files` 及全部包签名；`SHA256SUMS` 与 `snapshot-manifest.json` 同样附有 `.sig`。迁移工具尚未随正式批次发布；手动启用前请核对下方公钥指纹，不要关闭签名校验。
+> **正式设备软件源已启动 / Official device repository is live:** 首个正式快照 [`y900-device-2027.01.02`](https://github.com/KIDult2226/y900-pacman/releases/tag/y900-device-2027.01.02) 已发布为 `latest`，包含 18 个 Y900 设备包，发布 `y900-device.db`、`y900-device.files` 及全部包签名；`SHA256SUMS` 与 `snapshot-manifest.json` 同样附有 `.sig`。
+>
+> **从已安装系统迁移 / Migrating an installed system:** 阅读 [中英双语迁移指南 MIGRATION.md](MIGRATION.md)（includes complete English section）。迁移工具、双语指南和两个仓库公钥随通用仓库最新快照发布；先核对下方公钥指纹，再按指南建立信任并运行 `dux-repo-migrate.py plan`。不要关闭签名校验或加入 `TrustAll`。
 >
 > 后续快照由 `.github/workflows/publish-snapshot.yml` 依据固定 `snapshot-sources.json` 构建并签名：`gh workflow run publish-snapshot.yml -R KIDult2226/y900-pacman -f release_tag=<tag>`。
 
