@@ -20,7 +20,7 @@ Lenovo Y900 13"（TB522FU / SM8750）**专用** Arch Linux ARM64 软件源。
 
 见 [`catalog/packages.tsv`](catalog/packages.tsv)（当前含 29 个基线候选）。候选包含待审核/待构建项，不等于已发布。内核与 boot 分区刷写继续通过现有受控更新路径处理；不会因 pacman 普通升级自动写 `boot_a` 或 vbmeta。
 
-## 目标 pacman 配置（尚未启用）
+## 目标 pacman 配置（已启用）
 
 Y900 需要同时启用通用仓库的 `[dux-aarch64]`（由 `dux-kidult226-pacman` 提供）和本仓库的设备源 `[y900-device]`：
 
@@ -30,7 +30,7 @@ SigLevel = PackageRequired DatabaseRequired TrustedOnly
 Include = /etc/pacman.d/y900-device.mirrors
 ```
 
-`/etc/pacman.d/y900-device.mirrors` 的目标内容（占位，待迁移包发布后启用）：
+`/etc/pacman.d/y900-device.mirrors` 内容：
 
 ```ini
 Server = https://github.com/KIDult2226/y900-pacman/releases/latest/download

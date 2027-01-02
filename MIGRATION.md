@@ -51,8 +51,9 @@
    tr -d '\0' </proc/device-tree/compatible 2>/dev/null; echo
    pacman-conf --repo-list
    pacman-conf IgnorePkg
-   pacman -Q dux-shell-touch dux-gallery niri-dux-touch y900-porting-services power-profiles-daemon
+   pacman -Q dux-shell-touch dux-gallery niri-dux-touch y900-porting-services power-profiles-daemon 2>/dev/null || true
    ```
+   （尚未安装上述包的机器会静默跳过，属于正常现象。）
 
 3. 下载迁移资产。资产位于通用仓库最新 Release（需要 `dux-repo-migrate.py`、本文档、两个仓库的公钥和对应 `.sig`）：
 
@@ -142,8 +143,9 @@ sudo python3 dux-repo-migrate.py apply --plan <上一步的 64 位计划摘要>
 ```sh
 python3 dux-repo-migrate.py verify
 pacman-conf --repo-list
-pacman -Sl dux-aarch64
-pacman -Sl y900-device      # 仅 Y900
+pacman -Sl dux-aarch64      # aarch64 / Y900
+pacman -Sl dux-x86_64       # 仅 x86_64 / x86_64 only
+pacman -Sl y900-device      # 仅 Y900 / Y900 only
 pacman -Si y900-device/tb522fu-desktop-policy   # 示例 / example
 ```
 
@@ -240,8 +242,9 @@ Signed snapshots available as of 2027-01-02:
    tr -d '\0' </proc/device-tree/compatible 2>/dev/null; echo
    pacman-conf --repo-list
    pacman-conf IgnorePkg
-   pacman -Q dux-shell-touch dux-gallery niri-dux-touch y900-porting-services power-profiles-daemon
+   pacman -Q dux-shell-touch dux-gallery niri-dux-touch y900-porting-services power-profiles-daemon 2>/dev/null || true
    ```
+   (Missing packages are expected on fresh systems that have not installed Dux/Y900 packages yet.)
 
 3. Download migration assets from the general repository's latest Release (`dux-repo-migrate.py`, this guide, both public keys, and all `.sig` files):
 
@@ -331,7 +334,8 @@ The tool does not run `pacman -Syu` and does not upgrade packages. The first ful
 ```sh
 python3 dux-repo-migrate.py verify
 pacman-conf --repo-list
-pacman -Sl dux-aarch64
+pacman -Sl dux-aarch64      # aarch64 / Y900
+pacman -Sl dux-x86_64       # x86_64 only
 pacman -Sl y900-device      # Y900 only
 pacman -Si y900-device/tb522fu-desktop-policy   # example
 ```
